@@ -1,0 +1,52 @@
+table Accounts
+	lineageTag: 75b6844a-e641-4a39-9a51-ba7db6143943
+
+	column account_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 29f11c74-7ece-4033-a479-20d9fa10836d
+		summarizeBy: none
+		sourceColumn: account_id
+
+	column customer_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f722d577-a620-4b4b-9678-705f8b3416dc
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column account_type
+		dataType: string
+		lineageTag: 0a88e5dd-8ad8-4393-bd36-bd44efb589cf
+		summarizeBy: none
+		sourceColumn: account_type
+
+	column account_status
+		dataType: string
+		lineageTag: ae9b88d8-b53c-4df0-a61a-f7de843ba410
+		summarizeBy: none
+		sourceColumn: account_status
+
+	column balance
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 4c70041c-a372-480f-bc57-70d617832eb6
+		summarizeBy: sum
+		sourceColumn: balance
+
+	partition Accounts = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\Accounts.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"account_id", Int64.Type}, {"customer_id", Int64.Type}, {"account_type", type text}, {"account_status", type text}, {"balance", Currency.Type}}, "en-US"),
+				    Cleaned = Table.TransformColumns(Typed, {{"account_type", each Text.Upper(Text.Trim(_)), type text}, {"account_status", each Text.Upper(Text.Trim(_)), type text}})
+				in
+				    Cleaned
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

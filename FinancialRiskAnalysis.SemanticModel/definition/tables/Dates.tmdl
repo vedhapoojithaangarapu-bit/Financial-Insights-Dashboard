@@ -1,0 +1,92 @@
+table Dates
+	lineageTag: ce614410-d3e7-4494-8de9-7a417afb4d13
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: cf4af262-9502-4d20-9955-2c7a5d726353
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: e1835474-b56f-4de4-b30a-d2cabd9bb9aa
+		summarizeBy: none
+		sourceColumn: [Year]
+
+	column 'Month Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: 402ab41c-5973-46fd-ac67-a395245f5a30
+		summarizeBy: none
+		sourceColumn: [Month Number]
+
+	column Month
+		dataType: string
+		lineageTag: 925a5e94-259d-4264-89a5-76bc962bb2eb
+		summarizeBy: none
+		sourceColumn: [Month]
+		sortByColumn: 'Month Number'
+
+	column 'Month Year'
+		dataType: string
+		lineageTag: 12421a50-db6d-4639-a64e-7838b4db3734
+		summarizeBy: none
+		sourceColumn: [Month Year]
+		sortByColumn: 'Month Year Sort'
+
+	column 'Month Year Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: 942ca99e-2720-4bd7-86e3-03d0fe8f7428
+		summarizeBy: none
+		sourceColumn: [Month Year Sort]
+
+	column 'Week Start'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: af00c087-c98d-4a70-8eba-de50cacee4e8
+		summarizeBy: none
+		sourceColumn: [Week Start]
+
+	column 'Week Label'
+		dataType: string
+		lineageTag: aad387be-0e0a-44a0-98fa-cb2dd135400d
+		summarizeBy: none
+		sourceColumn: [Week Label]
+		sortByColumn: 'Week Start'
+
+	column 'Day Name'
+		dataType: string
+		lineageTag: bfa51324-8794-47e6-9eb7-b41b57c29d9c
+		summarizeBy: none
+		sourceColumn: [Day Name]
+		sortByColumn: 'Day of Week'
+
+	column 'Day of Week'
+		dataType: int64
+		formatString: 0
+		lineageTag: d44e7e74-a0d0-48cc-bba1-69a34a4d092e
+		summarizeBy: none
+		sourceColumn: [Day of Week]
+
+	partition Dates = calculated
+		mode: import
+		source = ```
+					ADDCOLUMNS(
+					CALENDAR(MIN(Transactions[transaction_date_only]), MAX(Transactions[transaction_date_only])),
+					"Year", YEAR([Date]),
+					"Month Number", MONTH([Date]),
+					"Month", FORMAT([Date], "MMM"),
+					"Month Year", FORMAT([Date], "MMM yyyy"),
+					"Month Year Sort", YEAR([Date]) * 100 + MONTH([Date]),
+					"Week Start", [Date] - WEEKDAY([Date], 3),
+					"Week Label", "Week of " & FORMAT([Date] - WEEKDAY([Date], 3), "dd MMM"),
+					"Day Name", FORMAT([Date], "ddd"),
+					"Day of Week", WEEKDAY([Date], 2)
+				)
+				```
+

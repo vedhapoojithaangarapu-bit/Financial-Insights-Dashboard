@@ -1,0 +1,49 @@
+merchant_id,merchant_name,merchant_category,city
+201,Amazon,SHOPPING,Bangalore
+202,Flipkart,SHOPPING,Hyderabad
+203,Swiggy,FOOD,Hyderabad
+204,Uber,TRAVEL,Mumbai
+205,"Apollo Pharmacy",HEALTHCARE,Chennai
+206,"PVR Cinemas",ENTERTAINMENT,Delhi
+207,MakeMyTrip,TRAVEL,Pune
+208,"Reliance Digital",ELECTRONICS,Kolkata
+209,Myntra,SHOPPING,Bangalore
+210,Meesho,SHOPPING,Bangalore
+211,Zomato,FOOD,Gurgaon
+212,Dominos,FOOD,Hyderabad
+213,KFC,FOOD,Mumbai
+214,"Ola Cabs",TRAVEL,Bangalore
+215,IRCTC,TRAVEL,"New Delhi"
+216,RedBus,TRAVEL,Bangalore
+217,Netmeds,HEALTHCARE,Chennai
+218,MedPlus,HEALTHCARE,Hyderabad
+219,"Max Healthcare",HEALTHCARE,Delhi
+220,"INOX Movies",ENTERTAINMENT,Mumbai
+221,BookMyShow,ENTERTAINMENT,Mumbai
+222,Netflix,ENTERTAINMENT,Mumbai
+223,Spotify,ENTERTAINMENT,Mumbai
+224,Croma,ELECTRONICS,Mumbai
+225,"Samsung Store",ELECTRONICS,Bangalore
+226,"Reliance Trends",SHOPPING,Hyderabad
+227,BigBasket,GROCERY,Bangalore
+228,DMart,GROCERY,Mumbai
+229,"More Supermarket",GROCERY,Hyderabad
+230,JioMart,GROCERY,Mumbai
+231,"Airtel Payments",UTILITIES,"New Delhi"
+232,"Jio Recharge",UTILITIES,Mumbai
+233,"Tata Power",UTILITIES,Mumbai
+234,BESCOM,UTILITIES,Bangalore
+235,"Urban Company",SERVICES,Gurgaon
+236,"OYO Rooms",TRAVEL,Gurgaon
+237,"Taj Hotels",TRAVEL,Mumbai
+238,Decathlon,SHOPPING,Bangalore
+239,Lenskart,SHOPPING,Gurgaon
+240,Nykaa,SHOPPING,Mumbai
+241,"Cult Fit",HEALTHCARE,Bangalore
+242,"Apollo Hospitals",HEALTHCARE,Chennai
+243,Starbucks,FOOD,Mumbai
+244,"Cafe Coffee Day",FOOD,Bangalore
+245,"Patanjali Store",SHOPPING,Haridwar
+246,"HP Petrol Pump",FUEL,Hyderabad
+247,"Indian Oil",FUEL,"New Delhi"
+248,"Shell Petrol Pump",FUEL,Bangalore

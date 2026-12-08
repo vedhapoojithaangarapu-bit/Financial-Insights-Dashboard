@@ -1,0 +1,293 @@
+table _Measures
+	lineageTag: 83aa66a7-0e3c-4c58-9c06-e40d7662ccc4
+
+	/// Count of transaction rows in the current filter context (all statuses).
+	measure 'Total Transactions' = COUNTROWS(Transactions)
+		formatString: #,0
+		displayFolder: 1 Financial
+		lineageTag: 9d94a507-13f2-4da5-ae5c-99c9ac76aae3
+
+	/// Sum of amount across ALL statuses (success + failed + pending). Gross attempted value, NOT money actually moved.
+	measure 'Total Transaction Amount' = SUM(Transactions[amount])
+		formatString: #,0
+		displayFolder: 1 Financial
+		lineageTag: 89e34afc-c497-4e5a-b61f-6a513ff19ecf
+
+	/// Rows with status SUCCESS only.
+	measure 'Successful Transactions' = CALCULATE(COUNTROWS(Transactions), Transactions[status] = "SUCCESS")
+		formatString: #,0
+		displayFolder: 1 Financial
+		lineageTag: 077aba43-1854-4446-8733-b91d31541081
+
+	/// Rows with status FAILED.
+	measure 'Failed Transactions' = CALCULATE(COUNTROWS(Transactions), Transactions[status] = "FAILED")
+		formatString: #,0
+		displayFolder: 1 Financial
+		lineageTag: ca5ffab7-be2b-4a64-888d-eb7347c77143
+
+	/// Rows with status PENDING. Never counted as successful.
+	measure 'Pending Transactions' = CALCULATE(COUNTROWS(Transactions), Transactions[status] = "PENDING")
+		formatString: #,0
+		displayFolder: 1 Financial
+		lineageTag: 2e28cfb0-0d85-4209-8799-c9d255b1fa84
+
+	/// Amount of SUCCESS rows only.
+	measure 'Successful Transaction Amount' = CALCULATE(SUM(Transactions[amount]), Transactions[status] = "SUCCESS")
+		formatString: #,0
+		displayFolder: 1 Financial
+		lineageTag: 1b32410c-78d2-4ae4-892f-826c05213468
+
+	/// Amount of FAILED rows (value that did not go through).
+	measure 'Failed Transaction Amount' = CALCULATE(SUM(Transactions[amount]), Transactions[status] = "FAILED")
+		formatString: #,0
+		displayFolder: 1 Financial
+		lineageTag: c58b15d2-f572-4bd0-a214-44db0b112fe8
+
+	/// Amount of PENDING rows (value still unresolved).
+	measure 'Pending Transaction Amount' = CALCULATE(SUM(Transactions[amount]), Transactions[status] = "PENDING")
+		formatString: #,0
+		displayFolder: 1 Financial
+		lineageTag: f37c074e-aa18-45b7-a516-b124eb8a8a06
+
+	/// Successful / all transactions. Pending counts in the denominator.
+	measure 'Success Rate' = DIVIDE([Successful Transactions], [Total Transactions])
+		formatString: 0.0%
+		displayFolder: 1 Financial
+		lineageTag: a2044e46-d344-4f58-8faf-97bee1a56bf1
+
+	/// Failed / all transactions.
+	measure 'Failure Rate' = DIVIDE([Failed Transactions], [Total Transactions])
+		formatString: 0.0%
+		displayFolder: 1 Financial
+		lineageTag: eef98638-f1a1-4bb8-b683-e4bd98d581bd
+
+	/// Pending / all transactions.
+	measure 'Pending Rate' = DIVIDE([Pending Transactions], [Total Transactions])
+		formatString: 0.0%
+		displayFolder: 1 Financial
+		lineageTag: 5b0827c8-907a-4268-aded-df5bf1fecfa1
+
+	/// Failed / (Failed + Successful). Excludes pending, because pending has no final outcome yet.
+	measure 'Completed Transaction Failure Rate' = DIVIDE([Failed Transactions], [Failed Transactions] + [Successful Transactions])
+		formatString: 0.0%
+		displayFolder: 1 Financial
+		lineageTag: e1db3053-03e9-43a5-a1ee-21936b728831
+
+	/// Mean amount per transaction (all statuses).
+	measure 'Average Transaction Amount' = DIVIDE([Total Transaction Amount], [Total Transactions])
+		formatString: #,0
+		displayFolder: 1 Financial
+		lineageTag: 97de947a-574e-45f7-a737-6301af0e164c
+
+	/// Sum of the account balance snapshot. The file has one balance per account, no history, so it does not respond to date/merchant slicers.
+	measure 'Total Account Balance' = SUM(Accounts[balance])
+		formatString: #,0
+		displayFolder: 1 Financial
+		lineageTag: 29d3b65c-ffd9-4599-9f3c-d597f69356ba
+
+	/// Distinct customers in the Customers table (filtered only by Customer slicer).
+	measure 'Total Customers' = DISTINCTCOUNT(Customers[customer_id])
+		formatString: #,0
+		displayFolder: 2 Customer & Account
+		lineageTag: 3bea8d56-5d05-48c1-b444-952a508258cc
+
+	/// Distinct accounts.
+	measure 'Total Accounts' = DISTINCTCOUNT(Accounts[account_id])
+		formatString: #,0
+		displayFolder: 2 Customer & Account
+		lineageTag: a1e97650-d26e-43d7-ad2f-dcec8d756196
+
+	/// Accounts with account_status = ACTIVE.
+	measure 'Active Accounts' = CALCULATE(DISTINCTCOUNT(Accounts[account_id]), Accounts[account_status] = "ACTIVE")
+		formatString: #,0
+		displayFolder: 2 Customer & Account
+		lineageTag: 148b81c4-632d-4006-9302-44919ae3e6d4
+
+	/// Accounts with account_status = INACTIVE.
+	measure 'Inactive Accounts' = CALCULATE(DISTINCTCOUNT(Accounts[account_id]), Accounts[account_status] = "INACTIVE")
+		formatString: #,0
+		displayFolder: 2 Customer & Account
+		lineageTag: 7c32b41b-b89e-478e-b44d-f77f352b4846
+
+	/// Customers with at least one transaction in the current filter context.
+	measure 'Transacting Customers' = COUNTROWS(FILTER(Customers, NOT ISBLANK([Total Transactions])))
+		formatString: #,0
+		displayFolder: 2 Customer & Account
+		lineageTag: 2d00af0e-a77f-4bdd-bcc4-d8b680de4f6d
+
+	/// Transactions divided by ALL customers.
+	measure 'Transactions per Customer' = DIVIDE([Total Transactions], [Total Customers])
+		formatString: 0.00
+		displayFolder: 2 Customer & Account
+		lineageTag: f3da6b8c-50e4-4041-a04e-656e99d5f1b8
+
+	/// Transactions divided by customers who actually transacted (more meaningful).
+	measure 'Transactions per Transacting Customer' = DIVIDE([Total Transactions], [Transacting Customers])
+		formatString: 0.0
+		displayFolder: 2 Customer & Account
+		lineageTag: 507a793c-3489-468a-9de0-9ffb71ca4017
+
+	/// Alias: evaluates per customer when Customers[customer_name] is on the visual.
+	measure 'Customer Transaction Count' = [Total Transactions]
+		formatString: #,0
+		displayFolder: 2 Customer & Account
+		lineageTag: 4f961bb5-ccc0-4283-82a8-eaabc3dd2d13
+
+	/// Alias: evaluates per customer when a customer field is on the visual.
+	measure 'Customer Transaction Amount' = [Total Transaction Amount]
+		formatString: #,0
+		displayFolder: 2 Customer & Account
+		lineageTag: fc89c1df-1d3e-4bff-8fd0-d33bc9c0d7d6
+
+	/// Rank of customer by total amount among customers in the current slicer selection.
+	measure 'Customer Rank' = IF(NOT ISBLANK([Total Transaction Amount]), RANKX(ALLSELECTED(Customers[customer_name]), [Total Transaction Amount], , DESC))
+		formatString: 0
+		displayFolder: 2 Customer & Account
+		lineageTag: 0a3700e0-aba8-4995-964c-215abd2f96f6
+
+	/// Returns BLANK beyond rank 10 so a bar chart shows only the top 10 without a TopN filter.
+	measure 'Customer Amount (Top 10)' = IF([Customer Rank] <= 10, [Total Transaction Amount])
+		formatString: #,0
+		displayFolder: 2 Customer & Account
+		lineageTag: a657c590-0351-426d-84e5-e1c644e93588
+
+	/// Distinct merchants in the Merchants table.
+	measure 'Total Merchants' = DISTINCTCOUNT(Merchants[merchant_id])
+		formatString: #,0
+		displayFolder: 3 Merchant
+		lineageTag: 7647e174-0aa6-42cc-825f-dde75e510901
+
+	/// Merchants with at least one transaction in the current filter context.
+	measure 'Active Merchants' = COUNTROWS(FILTER(Merchants, NOT ISBLANK([Total Transactions])))
+		formatString: #,0
+		displayFolder: 3 Merchant
+		lineageTag: d36b1e7b-5924-42bc-a4af-3da6ef16d9f5
+
+	/// Alias: per merchant when a merchant field is on the visual.
+	measure 'Merchant Transaction Count' = [Total Transactions]
+		formatString: #,0
+		displayFolder: 3 Merchant
+		lineageTag: d9f25dd7-04b4-4378-ae9d-023f128e90f3
+
+	/// Alias: per merchant when a merchant field is on the visual.
+	measure 'Merchant Transaction Amount' = [Total Transaction Amount]
+		formatString: #,0
+		displayFolder: 3 Merchant
+		lineageTag: cd55c9af-770a-4090-8add-0a5872ed68a1
+
+	/// Alias of Success Rate, evaluated per merchant.
+	measure 'Merchant Success Rate' = [Success Rate]
+		formatString: 0.0%
+		displayFolder: 3 Merchant
+		lineageTag: 63fa837c-b969-4e88-aee6-638135192957
+
+	/// Alias of Failure Rate, evaluated per merchant.
+	measure 'Merchant Failure Rate' = [Failure Rate]
+		formatString: 0.0%
+		displayFolder: 3 Merchant
+		lineageTag: 588b0a4e-fcc4-4c02-a57d-475c65dde12e
+
+	/// Failure rate only for merchants with 3+ transactions. Avoids a merchant with one failed transaction showing 100%.
+	measure 'Merchant Failure Rate (min 3 txns)' = IF([Total Transactions] >= 3, [Failure Rate])
+		formatString: 0.0%
+		displayFolder: 3 Merchant
+		lineageTag: a0e45738-e050-4baa-9de9-9baa74da18b8
+
+	/// Rank of merchant by total amount in the current selection.
+	measure 'Merchant Rank' = IF(NOT ISBLANK([Total Transaction Amount]), RANKX(ALLSELECTED(Merchants[merchant_name]), [Total Transaction Amount], , DESC))
+		formatString: 0
+		displayFolder: 3 Merchant
+		lineageTag: 14594433-7efe-49dc-b7f9-8dac2e3d4a81
+
+	/// BLANK beyond rank 10.
+	measure 'Merchant Amount (Top 10)' = IF([Merchant Rank] <= 10, [Total Transaction Amount])
+		formatString: #,0
+		displayFolder: 3 Merchant
+		lineageTag: 93a863b5-aac5-4ce7-9537-470e59f5ce52
+
+	/// Stacked-bar series, top 10 merchants by amount.
+	measure 'Merchant Successful (Top 10)' = IF([Merchant Rank] <= 10, [Successful Transactions])
+		formatString: #,0
+		displayFolder: 3 Merchant
+		lineageTag: 92718ee3-95e9-4038-8857-a1f59fca2ad6
+
+	/// Stacked-bar series, top 10 merchants by amount.
+	measure 'Merchant Failed (Top 10)' = IF([Merchant Rank] <= 10, [Failed Transactions])
+		formatString: #,0
+		displayFolder: 3 Merchant
+		lineageTag: b28d201f-c773-4c69-b6e1-d7558e9bb6b4
+
+	/// Stacked-bar series, top 10 merchants by amount.
+	measure 'Merchant Pending (Top 10)' = IF([Merchant Rank] <= 10, [Pending Transactions])
+		formatString: #,0
+		displayFolder: 3 Merchant
+		lineageTag: dab6eb48-f1a0-4082-858b-4b5302034198
+
+	/// 95th percentile of amount across ALL transactions, ignoring slicers so the threshold stays fixed while you explore. Change 0.95 to move the cut-off.
+	measure 'High-Value Threshold' = CALCULATE(PERCENTILE.INC(Transactions[amount], 0.95), ALL(Transactions))
+		formatString: #,0
+		displayFolder: 4 Risk
+		lineageTag: 7aebb2fe-b795-4c55-8912-e783fac71d61
+
+	/// Transactions at or above the 95th-percentile amount. A potential risk indicator, not proof of fraud.
+	measure 'High-Value Transaction Count' = VAR t = [High-Value Threshold] RETURN CALCULATE(COUNTROWS(Transactions), Transactions[amount] >= t)
+		formatString: #,0
+		displayFolder: 4 Risk
+		lineageTag: efaca480-7b05-4fe0-9440-6c0764400443
+
+	/// Total amount of high-value transactions.
+	measure 'High-Value Transaction Amount' = VAR t = [High-Value Threshold] RETURN CALCULATE(SUM(Transactions[amount]), Transactions[amount] >= t)
+		formatString: #,0
+		displayFolder: 4 Risk
+		lineageTag: 9bdb8213-ea51-44a7-8ac1-9d30eff1a88f
+
+	/// Row-level amount that is BLANK below the threshold. In a table it hides ordinary transactions (rows whose measures are all blank are dropped).
+	measure 'High-Value Amount' = VAR t = [High-Value Threshold] VAR a = MAX(Transactions[amount]) RETURN IF(a >= t, a)
+		formatString: #,0
+		displayFolder: 4 Risk
+		lineageTag: ddc2d716-d427-448f-947f-375718f78bbf
+
+	/// Alias: use with payment_method on the axis.
+	measure 'Failed Transactions by Payment Method' = [Failed Transactions]
+		formatString: #,0
+		displayFolder: 4 Risk
+		lineageTag: aab12393-aab8-455a-ad29-a64e7464fca5
+
+	/// Alias: use with payment_method on the axis.
+	measure 'Failed Transaction Rate by Payment Method' = [Failure Rate]
+		formatString: 0.0%
+		displayFolder: 4 Risk
+		lineageTag: 1b9c1759-6bb3-415b-b83c-1ff437c1fb24
+
+	/// Alias: use with Dates[Date] on the axis.
+	measure 'Failed Transaction Trend' = [Failed Transactions]
+		formatString: #,0
+		displayFolder: 4 Risk
+		lineageTag: d6cd083a-05e7-4eb1-9d6a-58d63defe583
+
+	/// Header text; follows the Date slicer.
+	measure 'Date Range Label' = "Data window: " & FORMAT(MIN(Dates[Date]), "dd MMM yyyy") & " - " & FORMAT(MAX(Dates[Date]), "dd MMM yyyy")
+		displayFolder: 5 Display
+		lineageTag: ce8b141a-1a21-4fdc-9163-c3b1bec0ae12
+
+	/// Dynamic chart title.
+	measure 'Trend Title' = "Transaction Trend (daily) - " & IF(ISFILTERED(Transactions[status]), "status: " & IF(HASONEVALUE(Transactions[status]), SELECTEDVALUE(Transactions[status]), "multiple selected"), "all statuses")
+		displayFolder: 5 Display
+		lineageTag: 08861620-8051-4869-8571-56e48a7e37ae
+
+	/// Hex colour per status for conditional formatting (Field value).
+	measure 'Status Color' = SWITCH(SELECTEDVALUE(Transactions[status]), "SUCCESS", "#10B981", "FAILED", "#EF4444", "PENDING", "#6B7280", "#1F2937")
+		displayFolder: 5 Display
+		lineageTag: 01f45cf8-6b36-478a-b7d1-4c6212a33556
+
+	column Value
+		dataType: int64
+		isHidden
+		lineageTag: 1a261205-2d5c-480b-a312-ba220d0f9452
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition _Measures = calculated
+		mode: import
+		source = {1}
+

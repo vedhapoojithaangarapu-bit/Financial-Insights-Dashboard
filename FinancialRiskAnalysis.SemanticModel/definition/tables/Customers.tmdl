@@ -1,0 +1,58 @@
+table Customers
+	lineageTag: 13dcee94-f337-4c51-93dc-d647d2cf411c
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 28643f30-1315-4399-857d-a3d06f944eb3
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column customer_name
+		dataType: string
+		lineageTag: 950100d6-af67-4d52-b50f-24dc1c018536
+		summarizeBy: none
+		sourceColumn: customer_name
+
+	column email
+		dataType: string
+		lineageTag: bdffd813-b607-49ad-8738-84224e01acc0
+		summarizeBy: none
+		sourceColumn: email
+
+	column city
+		dataType: string
+		lineageTag: b0195b68-d083-45b3-b552-07c0ddedf752
+		summarizeBy: none
+		sourceColumn: city
+
+	column registration_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: afa476f4-5d5a-44e1-b24e-287302d7b652
+		summarizeBy: none
+		sourceColumn: registration_date
+
+		variation Variation
+			isDefault
+			relationship: 86107201-4107-4d47-b818-3b2782e60c3a
+			defaultHierarchy: LocalDateTable_b5c94c9c-c8bb-40df-8a3a-de85073e24e7.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\customer.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"customer_id", Int64.Type}, {"customer_name", type text}, {"email", type text}, {"city", type text}}),
+				    RegDate = Table.TransformColumnTypes(Typed, {{"registration_date", type date}}, "en-GB"),
+				    Cleaned = Table.TransformColumns(RegDate, {{"customer_name", each Text.Trim(_), type text}, {"city", each Text.Trim(_), type text}, {"email", each Text.Lower(Text.Trim(_)), type text}})
+				in
+				    Cleaned
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

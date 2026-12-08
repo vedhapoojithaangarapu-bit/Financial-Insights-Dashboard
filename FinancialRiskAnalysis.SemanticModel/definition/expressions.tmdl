@@ -1,0 +1,7 @@
+expression DataFolder = "C:\Users\vedaa\OneDrive\Desktop\web projects\FinancialRiskAnalysis\Data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 85e39ef2-d95d-4db4-a6d0-ee2eb29e09fb
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

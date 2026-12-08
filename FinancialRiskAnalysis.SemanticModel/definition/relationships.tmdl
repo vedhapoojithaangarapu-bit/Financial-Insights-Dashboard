@@ -1,0 +1,26 @@
+relationship Accounts_Customers
+	fromColumn: Accounts.customer_id
+	toColumn: Customers.customer_id
+
+relationship Transactions_Accounts
+	fromColumn: Transactions.account_id
+	toColumn: Accounts.account_id
+
+relationship Transactions_Merchants
+	fromColumn: Transactions.merchant_id
+	toColumn: Merchants.merchant_id
+
+relationship Transactions_Dates
+	fromColumn: Transactions.transaction_date_only
+	toColumn: Dates.Date
+
+relationship 86107201-4107-4d47-b818-3b2782e60c3a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Customers.registration_date
+	toColumn: LocalDateTable_b5c94c9c-c8bb-40df-8a3a-de85073e24e7.Date
+
+relationship b24c0875-1193-4115-bf73-7d5700569b92
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Transactions.transaction_date
+	toColumn: LocalDateTable_eec72385-fb3b-4436-b806-1e73df559df5.Date
+

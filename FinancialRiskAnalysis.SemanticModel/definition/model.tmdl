@@ -1,0 +1,27 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-IN
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Customers","Accounts","Merchants","Transactions","DataFolder"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Customers
+ref table Accounts
+ref table Merchants
+ref table Transactions
+ref table Dates
+ref table _Measures
+ref table DateTableTemplate_ff7fce36-9c86-42b6-bcfe-756b9caa2cd3
+ref table LocalDateTable_b5c94c9c-c8bb-40df-8a3a-de85073e24e7
+ref table LocalDateTable_eec72385-fb3b-4436-b806-1e73df559df5
+
+ref cultureInfo en-US
+

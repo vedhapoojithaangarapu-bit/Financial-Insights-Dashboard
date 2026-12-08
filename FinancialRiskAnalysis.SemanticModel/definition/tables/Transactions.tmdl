@@ -1,0 +1,110 @@
+table Transactions
+	lineageTag: fb86cc50-cc54-4216-8ae8-3326c7ccd133
+
+	column transaction_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 606bb532-b17e-472c-840d-f6f354e4903e
+		summarizeBy: sum
+		sourceColumn: transaction_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c97e37ac-689d-4385-970a-0de438277179
+		summarizeBy: none
+		sourceColumn: account_id
+
+	column merchant_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9ab60bf2-a21e-4e11-9f7d-1e602b1de95f
+		summarizeBy: none
+		sourceColumn: merchant_id
+
+	column transaction_date
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:mm
+		lineageTag: de784478-3b25-402b-92b4-e3666825017d
+		summarizeBy: none
+		sourceColumn: transaction_date
+
+		variation Variation
+			isDefault
+			relationship: b24c0875-1193-4115-bf73-7d5700569b92
+			defaultHierarchy: LocalDateTable_eec72385-fb3b-4436-b806-1e73df559df5.'Date Hierarchy'
+
+	column amount
+		dataType: decimal
+		formatString: #,0
+		lineageTag: 3e6d8641-d73a-43e3-bde1-ac71a4276383
+		summarizeBy: sum
+		sourceColumn: amount
+
+	column transaction_type
+		dataType: string
+		lineageTag: 29b9c948-def6-4005-95fb-ff66f25b1125
+		summarizeBy: none
+		sourceColumn: transaction_type
+
+	column status
+		dataType: string
+		lineageTag: fca60abf-df25-41a1-8848-f0712ef9dea3
+		summarizeBy: none
+		sourceColumn: status
+
+	column payment_method
+		dataType: string
+		lineageTag: 8c6d29dc-b5e9-4308-889c-f1887995f683
+		summarizeBy: none
+		sourceColumn: payment_method
+
+	column transaction_date_only
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: bfe40c8e-21e9-4110-b6a6-dfbf114ca893
+		summarizeBy: none
+		sourceColumn: transaction_date_only
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Amount Band'
+		dataType: string
+		lineageTag: 108f8300-19a4-4351-8574-5836a72325a0
+		summarizeBy: none
+		sourceColumn: Amount Band
+		sortByColumn: 'Amount Band Order'
+
+	column 'Amount Band Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 18b98176-faed-4c48-826d-136e47b75793
+		summarizeBy: sum
+		sourceColumn: Amount Band Order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Transactions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\Transactions.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"transaction_id", Int64.Type}, {"account_id", Int64.Type}, {"merchant_id", Int64.Type}, {"transaction_date", type datetime}, {"amount", Currency.Type}, {"transaction_type", type text}, {"status", type text}, {"payment_method", type text}}, "en-US"),
+				    Standardised = Table.TransformColumns(Typed, {{"transaction_type", each Text.Upper(Text.Trim(_)), type text}, {"status", each Text.Upper(Text.Trim(_)), type text}, {"payment_method", each Text.Upper(Text.Trim(_)), type text}}),
+				    AddDate = Table.AddColumn(Standardised, "transaction_date_only", each DateTime.Date([transaction_date]), type date),
+				    AddBand = Table.AddColumn(AddDate, "Amount Band", each if [amount] < 1000 then "1. Under 1K" else if [amount] < 5000 then "2. 1K - 5K" else if [amount] < 10000 then "3. 5K - 10K" else if [amount] < 25000 then "4. 10K - 25K" else if [amount] < 50000 then "5. 25K - 50K" else "6. 50K and above", type text),
+				    AddBandOrder = Table.AddColumn(AddBand, "Amount Band Order", each if [amount] < 1000 then 1 else if [amount] < 5000 then 2 else if [amount] < 10000 then 3 else if [amount] < 25000 then 4 else if [amount] < 50000 then 5 else 6, Int64.Type)
+				in
+				    AddBandOrder
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

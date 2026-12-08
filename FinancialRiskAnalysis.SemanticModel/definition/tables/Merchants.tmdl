@@ -1,0 +1,43 @@
+table Merchants
+	lineageTag: 1efddb49-5697-4e03-9c67-25e6dfa5cce3
+
+	column merchant_id
+		dataType: int64
+		formatString: 0
+		lineageTag: e9ca260c-2510-45e6-b7bc-aa827352560c
+		summarizeBy: none
+		sourceColumn: merchant_id
+
+	column merchant_name
+		dataType: string
+		lineageTag: 03de9d3c-7ebb-44f7-b8eb-8432956c4462
+		summarizeBy: none
+		sourceColumn: merchant_name
+
+	column merchant_category
+		dataType: string
+		lineageTag: beb940ff-b585-4d01-ba68-be6f1d808114
+		summarizeBy: none
+		sourceColumn: merchant_category
+
+	column city
+		dataType: string
+		lineageTag: 4972a5bf-4cf8-41aa-ac8f-bf8a2d14088e
+		summarizeBy: none
+		sourceColumn: city
+
+	partition Merchants = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\Merchants.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"merchant_id", Int64.Type}, {"merchant_name", type text}, {"merchant_category", type text}, {"city", type text}}),
+				    Cleaned = Table.TransformColumns(Typed, {{"merchant_name", each Text.Trim(_), type text}, {"merchant_category", each Text.Upper(Text.Trim(_)), type text}, {"city", each Text.Trim(_), type text}})
+				in
+				    Cleaned
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
